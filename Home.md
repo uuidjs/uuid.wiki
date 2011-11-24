@@ -1,1 +1,1 @@
-Welcome to the node-uuid wiki!
+Currently we have information about [benchmarks](https://github.com/broofa/node-uuid/wiki/Benchmark) in here.
