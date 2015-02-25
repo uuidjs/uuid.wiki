@@ -1,1 +1,1 @@
-Currently we have information about [benchmarks](https://github.com/broofa/node-uuid/wiki/Benchmark) in here.
+Nothing to see.  Move along.
