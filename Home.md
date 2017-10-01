@@ -1,3 +1,44 @@
 ## "No good RNG" error
 
-[Placeholder]
+> No good RNG available. See https://goo.gl/vz3J87
+
+If you're seeing this error, it means you are attempting to generate uuids on a platform that does not have a modern, cryptographic-quality, random number generator (RNG)API.  Or, in layman's terms, it means the only random number source available to `uuid` is `Math.random()`, which [is not a great source of random #'s](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
+
+*"So, what's the big deal?"*
+
+**A poor-quality RNG defeats much of the value of UUIDs.  It increases the risk of UUID collisions. It also risks compromising application security and data integrity.  In short, relying on a poor RNG to create UUIDs is a really bad idea!**
+
+*"I don't care. Just make the error go away."*
+
+Are you sure?  Are you really, really, sure???  Okay, you've been warned. You can disable this error as follows:
+```
+require('uuid/rng').allowDubiousRNG(true);
+```
+
+*"I do care.  How do I fix this problem?!?"
+
+Fixing this requires that you provide high-quality RNG to `uuid`.  Unfortunately this is a non-trivial problem.  The best option (???) the Stanford JS Cryptographic Library.  However this is a big (~300KB) library, which is why it's not bundled with this module.  For those interested, here is a standalone HTML document solution:
+```
+<%!DOCTYPE html />
+<!-- Pull in `uuid` and `sjcl` from the wzrd.in CDN. (Not recommeneded in production) -->
+<script src="http://wzrd.in/standalone/uuid%2Fv4@latest"></script>
+<script src="https://wzrd.in/standalone/sjcl@latest"></script>
+
+<script>
+// Use Stanford JS Cryptographic Library (SJCL) to generate Array[16] of bytes
+// for use by `uuid` module
+function sjclRNG() {
+  var rndsIn = sjcl.random.randomWords(4);
+  var rndsOut = new Array(16);
+  for (var i = 0, r; i < 16; i++) {
+    if (i % 4 === 0) r = rndsIn.pop();
+    rndsOut[i] = r & 0xff;
+    r >>>= 8;
+  }
+  return rndsOut;
+}
+
+// Pass our custom sjclRNG function to uuidv4
+console.log(uuidv4({rng: sjclRNG}));
+</script>
+```
