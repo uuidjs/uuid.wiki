@@ -1,1 +1,3 @@
-Nothing to see.  Move along.
+## "No good RNG" error
+
+[Placeholder]
