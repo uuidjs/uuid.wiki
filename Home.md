@@ -17,7 +17,7 @@ require('uuid/rng').allowDubiousRNG(true);
 
 *"Actually, I do care!  How do I generate good UUIDs here?!?"*
 
-Fixing this requires that you provide high-quality RNG to `uuid`.  Unfortunately this is a non-trivial problem.  The best option (???) the Stanford JS Cryptographic Library.  However this is a big (~300KB) library, which is why it's not bundled with this module.  For those interested, here is a standalone HTML document solution:
+Fixing this requires that you provide `uuid` with a high-quality source of random #'s.  Unfortunately this is a non-trivial problem.  The best option as of this writing seems to be the Stanford JS Cryptographic Library (SJCL).  However this is a big (~300KB) library, which is why it's not bundled with this module.  Assuming you're okay with this, here's how it would work:
 ```
 <%!DOCTYPE html />
 <!--
@@ -28,8 +28,7 @@ Fixing this requires that you provide high-quality RNG to `uuid`.  Unfortunately
 <script src="https://wzrd.in/standalone/sjcl@latest"></script>
 
 <script>
-// Use Stanford JS Cryptographic Library (SJCL) to generate Array[16] of bytes
-// for use by `uuid` module
+// Function to generate an Array[16] of bytes using sgcl, for use by `uuid` module
 function sjclRNG() {
   var rndsIn = sjcl.random.randomWords(4);
   var rndsOut = new Array(16);
@@ -41,7 +40,7 @@ function sjclRNG() {
   return rndsOut;
 }
 
-// Pass our custom sjclRNG function to uuidv4
+// Now pass the custom sjclRNG function to uuidv4.  Works the same for uuidv1, too.
 console.log(uuidv4({rng: sjclRNG}));
 </script>
 ```
