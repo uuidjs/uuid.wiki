@@ -15,7 +15,7 @@ Are you sure?  Are you really, really, sure???  Okay, you've been warned. You ca
 require('uuid/rng').allowDubiousRNG(true);
 ```
 
-*"I do care.  How do I fix this problem?!?"
+*"Actually, I do care!  How do I generate good UUIDs here?!?"*
 
 Fixing this requires that you provide high-quality RNG to `uuid`.  Unfortunately this is a non-trivial problem.  The best option (???) the Stanford JS Cryptographic Library.  However this is a big (~300KB) library, which is why it's not bundled with this module.  For those interested, here is a standalone HTML document solution:
 ```
