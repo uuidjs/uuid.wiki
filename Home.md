@@ -20,7 +20,10 @@ require('uuid/rng').allowDubiousRNG(true);
 Fixing this requires that you provide high-quality RNG to `uuid`.  Unfortunately this is a non-trivial problem.  The best option (???) the Stanford JS Cryptographic Library.  However this is a big (~300KB) library, which is why it's not bundled with this module.  For those interested, here is a standalone HTML document solution:
 ```
 <%!DOCTYPE html />
-<!-- Pull in `uuid` and `sjcl` from the wzrd.in CDN. (Not recommeneded in production) -->
+<!--
+  -- Pull in `uuid` and `sjcl` from the wzrd.in CDN.
+  -- (Not recommended in production)
+  -->
 <script src="http://wzrd.in/standalone/uuid%2Fv4@latest"></script>
 <script src="https://wzrd.in/standalone/sjcl@latest"></script>
 
