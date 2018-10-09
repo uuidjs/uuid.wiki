@@ -1,25 +1,34 @@
-## "No secure RNG" error
+# "No secure RNG" Error
 
-If you're seeing this error, it means you are attempting to generate uuids on a platform that does not have a modern, cryptographic-quality, random number generator (RNG) API.  Or, in layman's terms, it means the only random number source available to `uuid` is `Math.random()`, which [is not a great source of random #'s](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
+This error means the current platform does not provide a "[secure](https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator)" random number generator.    Specifically, it means the only random number source `uuid` detected is `Math.random()`, which has [notoriously poorly defined behavior](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
 
-*"So, what's the big deal?"*
+This is important because insecure (read, "low quality") random numbers **defeat the purpose of UUIDs**.  They increase the risk of UUID collisions which, in turn compromises application security and data integrity.  This is why `uuid` does not support or endorse the use of `Math.random()` in UUID generation.
 
-**A poor-quality RNG defeats much of the value of UUIDs.  It increases the risk of UUID collisions. It also risks compromising application security and data integrity.  In short, relying on a poor RNG to create UUIDs is a really bad idea!**
+## Providing a custom RNG
 
-*"I don't care. Just make the error go away."*
-
-Are you sure?  Are you really, really, sure???  Okay, you've been warned. You can disable this error by providing your own RNG:
+To work around this issue, you'll need to supply a custom `rng` function as one of the options.  The basic pattern for this is as follows:
 ```
-var uuidv4 = require('uuid/v4')
-function nilRNG() {
-  return new Array(16).fill(0)
+// Write a function that returns an Array[16] of random values (0-255)
+function myRNG() {
+  return [... 16 random values here ...];
 }
-uuidv4({rng: nilRNG})
+
+// Pass that function as the `rng` option
+uuidv4({rng: myRNG});
 ```
 
-*"Actually, I do care!  How do I generate good UUIDs here?!?"*
+## "Which RNG should I use?"
 
-Fixing this requires that you provide `uuid` with a high-quality source of random #'s.  Unfortunately this is a non-trivial problem.  The best option as of this writing seems to be the Stanford JS Cryptographic Library (SJCL).  However this is a big (~300KB) library, which is why it's not bundled with this module.  Assuming you're okay with this, here's how it would work:
+There does not appear to be a canonical answer to this question.  While there are numerous JS RNG implementations, they generally suffer from one or more of the following shortcomings:
+
+  * Too simple - Thus, not cryptographically secure
+  * Too large - Thus, resulting in unacceptable code bloat
+  * Too platform dependent - E.g.  mouse events for entropy)
+
+As a result, we are not able to recommend a specific solution at this point in time.  That said,  the [Stanford JS Cryptographic Library](https://github.com/bitwiseshiftleft/sjcl/) (SJCL) is notable for it's maturity and quality, especially the use of [multiple sources of entropy](https://github.com/bitwiseshiftleft/sjcl/blob/cc887b518c026407e4ad11ecef37ad9e40d4bd40/core/random.js#L246-L250).  However, it weighs in at ~300KB of code, so may be unsuitable for many readers.
+
+Regardless, here's an example of how it would be incorporated into `uuid`:
+
 ```
 <%!DOCTYPE html />
 <!--
@@ -32,17 +41,23 @@ Fixing this requires that you provide `uuid` with a high-quality source of rando
 <script>
 // Function to generate an Array[16] of bytes using sgcl, for use by `uuid` module
 function sjclRNG() {
-  var rndsIn = sjcl.random.randomWords(4);
   var rndsOut = new Array(16);
+
+  // Generate 4 32-bit random numbers
+  var rndsIn = sjcl.random.randomWords(4);
+
+  // ... convert them to Array[16] of byte values
   for (var i = 0, r; i < 16; i++) {
     if (i % 4 === 0) r = rndsIn.pop();
     rndsOut[i] = r & 0xff;
     r >>>= 8;
   }
+
   return rndsOut;
 }
 
-// Now pass the custom sjclRNG function to uuidv4.  Works the same for uuidv1, too.
+// Pass the custom sjclRNG function as `rng` option
 console.log(uuidv4({rng: sjclRNG}));
 </script>
 ```
+
