@@ -2,7 +2,7 @@
 
 This error means the current platform does not provide a "[secure](https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator)" random number generator.    Specifically, it means the only random number source `uuid` detected is `Math.random()`, which has [notoriously poorly defined behavior](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
 
-This is important because insecure (read, "low quality") random numbers **defeat the purpose of UUIDs**.  They increase the risk of UUID collisions which, in turn compromises application security and data integrity.  This is why `uuid` does not support or endorse the use of `Math.random()` in UUID generation.
+This is important because insecure (read, "low quality") random numbers **defeat the purpose of UUIDs**.  They increase the risk of UUID collisions which, in turn, compromises application security and data integrity.  This is why `uuid` does not support or endorse the use of `Math.random()` in UUID generation.
 
 ## Providing a custom RNG
 
