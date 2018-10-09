@@ -27,7 +27,7 @@ As of this writing, there is not a canonical answer to this question.  While the
 
 As a result, **we are not able to recommend a one-size-fits-all RNG implementation.**
 
-That said,  the [Stanford JS Cryptographic Library](https://github.com/bitwiseshiftleft/sjcl/) (SJCL) is notable for it's maturity and quality, and for its use of [multiple entropy sources](https://github.com/bitwiseshiftleft/sjcl/blob/cc887b518c026407e4ad11ecef37ad9e40d4bd40/core/random.js#L246-L250).  Regardless, here's an example of how it would be incorporated into `uuid`:
+That said,  the [Stanford JS Cryptographic Library](https://github.com/bitwiseshiftleft/sjcl/) (SJCL) is notable for it's maturity and quality, and for its use of [multiple entropy sources](https://github.com/bitwiseshiftleft/sjcl/blob/cc887b518c026407e4ad11ecef37ad9e40d4bd40/core/random.js#L246-L250).  Incorporating it might be done as follows:
 
 ```
 <%!DOCTYPE html />
