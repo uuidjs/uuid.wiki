@@ -19,15 +19,15 @@ uuidv4({rng: myRNG});
 
 ## "Which RNG should I use?"
 
-There does not appear to be a canonical answer to this question.  While there are numerous JS RNG implementations, they generally suffer from one or more of the following shortcomings:
+As of this writing, there is not a canonical answer to this question.  While there are numerous JS RNG implementations, they generally suffer from one or more of the following shortcomings:
 
   * Too simple - Thus, not cryptographically secure
-  * Too large - Thus, resulting in unacceptable code bloat
-  * Too platform dependent - E.g.  mouse events for entropy)
+  * Too large - Thus, unacceptable code bloat
+  * Invalid assumptions - E.g. requiring mouse/keyboard events for entropy
 
-As a result, we are not able to recommend a specific solution at this point in time.  That said,  the [Stanford JS Cryptographic Library](https://github.com/bitwiseshiftleft/sjcl/) (SJCL) is notable for it's maturity and quality, especially the use of [multiple sources of entropy](https://github.com/bitwiseshiftleft/sjcl/blob/cc887b518c026407e4ad11ecef37ad9e40d4bd40/core/random.js#L246-L250).  However, it weighs in at ~300KB of code, so may be unsuitable for many readers.
+As a result, **we are not able to recommend a one-size-fits-all RNG implementation.**
 
-Regardless, here's an example of how it would be incorporated into `uuid`:
+That said,  the [Stanford JS Cryptographic Library](https://github.com/bitwiseshiftleft/sjcl/) (SJCL) is notable for it's maturity and quality, and for its use of [multiple entropy sources](https://github.com/bitwiseshiftleft/sjcl/blob/cc887b518c026407e4ad11ecef37ad9e40d4bd40/core/random.js#L246-L250).  Regardless, here's an example of how it would be incorporated into `uuid`:
 
 ```
 <%!DOCTYPE html />
@@ -36,18 +36,18 @@ Regardless, here's an example of how it would be incorporated into `uuid`:
   -- (Not recommended in production)
   -->
 <script src="http://wzrd.in/standalone/uuid%2Fv4@latest"></script>
-<script src="https://wzrd.in/standalone/sjcl@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sjcl/1.0.7/sjcl.min.js"></script>
 
 <script>
 // Function to generate an Array[16] of bytes using sgcl, for use by `uuid` module
 function sjclRNG() {
-  var rndsOut = new Array(16);
+  const rndsOut = new Array(16);
 
   // Generate 4 32-bit random numbers
-  var rndsIn = sjcl.random.randomWords(4);
+  const rndsIn = sjcl.random.randomWords(4);
 
   // ... convert them to Array[16] of byte values
-  for (var i = 0, r; i < 16; i++) {
+  for (const i = 0, let r; i < 16; i++) {
     if (i % 4 === 0) r = rndsIn.pop();
     rndsOut[i] = r & 0xff;
     r >>>= 8;
