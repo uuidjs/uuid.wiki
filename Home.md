@@ -1,8 +1,6 @@
-## "No good RNG" error
+## "No secure RNG" error
 
-> No good RNG available. See https://goo.gl/vz3J87
-
-If you're seeing this error, it means you are attempting to generate uuids on a platform that does not have a modern, cryptographic-quality, random number generator (RNG)API.  Or, in layman's terms, it means the only random number source available to `uuid` is `Math.random()`, which [is not a great source of random #'s](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
+If you're seeing this error, it means you are attempting to generate uuids on a platform that does not have a modern, cryptographic-quality, random number generator (RNG) API.  Or, in layman's terms, it means the only random number source available to `uuid` is `Math.random()`, which [is not a great source of random #'s](https://v8project.blogspot.com/2015/12/theres-mathrandom-and-then-theres.html).
 
 *"So, what's the big deal?"*
 
@@ -10,9 +8,13 @@ If you're seeing this error, it means you are attempting to generate uuids on a 
 
 *"I don't care. Just make the error go away."*
 
-Are you sure?  Are you really, really, sure???  Okay, you've been warned. You can disable this error as follows:
+Are you sure?  Are you really, really, sure???  Okay, you've been warned. You can disable this error by providing your own RNG:
 ```
-require('uuid/rng').allowDubiousRNG(true);
+var uuidv4 = require('uuid/v4')
+function nilRNG() {
+  return new Array(16).fill(0)
+}
+uuidv4({rng: nilRNG})
 ```
 
 *"Actually, I do care!  How do I generate good UUIDs here?!?"*
